@@ -1,0 +1,108 @@
+version: '3'
+services:
+  nginx:
+    container_name: Nginx567
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    ports:
+      - 8000:80
+    depends_on:
+      - servidor1
+      - servidor2
+      - servidor3
+
+  servidor1:
+    container_name: Servidor1
+    build: 
+      context: ./servidor1
+      dockerfile: Dockerfile
+    ports:
+      - 5000:5000
+    environment:
+      - MYSQL_HOST=maestro1
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=root
+      - MYSQL_DB=db_proyecto
+      - MYSQL_PORT=3306
+      - SERVIDOR_NOMBRE=Servidor 1
+    depends_on:
+      - maestro1
+  
+  servidor2:
+    container_name: Servidor2
+    build: 
+      context: ./servidor2
+      dockerfile: Dockerfile
+    ports:
+      - 5001:5000
+    environment:
+      - MYSQL_HOST=maestro1
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=root
+      - MYSQL_DB=db_proyecto
+      - MYSQL_PORT=3306
+      - SERVIDOR_NOMBRE=Servidor 2
+    depends_on:
+      - maestro1
+  
+  servidor3:
+    container_name: Servidor3
+    build: 
+      context: ./servidor3
+      dockerfile: Dockerfile
+    ports:
+      - 5002:5000
+    environment:
+      - MYSQL_HOST=maestro1
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=root
+      - MYSQL_DB=db_proyecto
+      - MYSQL_PORT=3306
+      - SERVIDOR_NOMBRE=Servidor 3
+    depends_on:
+      - maestro1
+  
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    ports:
+      - 8081:80
+    depends_on:
+      - maestro1
+      - esclavo1
+    environment:
+      PMA_HOSTS: "maestro1,esclavo1"
+      PMA_ARBITRARY: 1
+    
+    
+
+  maestro1:
+    image: mysql:8.0
+    container_name: maestro1
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_proyecto
+    ports:
+      - 3406:3306
+    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=db_proyecto
+    volumes:
+      - master_data:/var/lib/mysql
+
+  
+  esclavo1:
+    image: mysql:8.0
+    container_name: esclavo1
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_proyecto
+    ports:
+      - 3407:3306
+    command: --server-id=2 --log-bin=mysql-bin --binlog-do-db=db_proyecto
+    volumes:
+      - slave_data:/var/lib/mysql
+
+volumes:
+  master_data:
+  slave_data:
+
